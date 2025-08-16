@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-blue-600 text-white p-4 flex justify-between">
+    <h1 class="font-bold">MyShop</h1>
+    <button onclick="toggleCart()" class="font-semibold">Cart 🛒 (<span id="cartCount">0</span>)</button>
+  </nav>
+
+  <!-- Products -->
+  <main class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6" id="productList"></main>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="bg-white w-96 p-6 rounded-xl shadow">
+      <h2 class="text-xl font-bold mb-4">Shopping Cart</h2>
+      <div id="cartItems"></div>
+      <button onclick="toggleCart()" class="bg-red-600 text-white px-4 py-2 rounded mt-4 w-full">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "iPhone 15", price: 1200, image: "https://via.placeholder.com/200" },
+      { id: 2, name: "Samsung Galaxy S23", price: 950, image: "https://via.placeholder.com/200" },
+      { id: 3, name: "MacBook Pro", price: 2400, image: "https://via.placeholder.com/200" },
+      { id: 4, name: "AirPods Pro", price: 250, image: "https://via.placeholder.com/200" },
+    ];
+
+    let cart = [];
+
+    const productList = document.getElementById("productList");
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const cartModal = document.getElementById("cartModal");
+
+    // Render products
+    products.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "bg-white p-4 rounded-xl shadow";
+      div.innerHTML = `
+        <img src="${p.image}" alt="${p.name}" class="w-full h-40 object-cover rounded"/>
+        <h2 class="text-lg font-semibold mt-2">${p.name}</h2>
+        <p class="text-gray-600">$${p.price}</p>
+        <button onclick="addToCart(${p.id})" class="bg-blue-600 text-white px-3 py-1 mt-3 rounded w-full">Add to Cart</button>
+      `;
+      productList.appendChild(div);
+    });
+
+    // Toggle cart modal
+    function toggleCart() {
+      cartModal.classList.toggle("hidden");
+      renderCart();
+    }
+
+    // Add to cart
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const exist = cart.find(item => item.id === id);
+      if (exist) {
+        exist.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCartCount();
+    }
+
+    // Remove from cart
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCartCount();
+      renderCart();
+    }
+
+    // Increase qty
+    function increaseQty(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty++;
+      renderCart();
+    }
+
+    // Decrease qty
+    function decreaseQty(id) {
+      const item = cart.find(i => i.id === id);
+      if (item && item.qty > 1) item.qty--;
+      renderCart();
+    }
+
+    // Update cart count
+    function updateCartCount() {
+      cartCount.textContent = cart.reduce((sum, i) => sum + i.qty, 0);
+    }
+
+    // Render cart items
+    function renderCart() {
+      cartItems.innerHTML = "";
+      if (cart.length === 0) {
+        cartItems.innerHTML = "<p>Your cart is empty 🛒</p>";
+        return;
+      }
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "flex justify-between items-center border-b py-2";
+        div.innerHTML = `
+          <div>
+            <h3 class="font-semibold">${item.name}</h3>
+            <p>$${item.price} x ${item.qty}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="decreaseQty(${item.id})" class="px-2 bg-gray-200 rounded">-</button>
+            <span>${item.qty}</span>
+            <button onclick="increaseQty(${item.id})" class="px-2 bg-gray-200 rounded">+</button>
+            <button onclick="removeFromCart(${item.id})" class="text-red-600 ml-2">Remove</button>
+          </div>
+        `;
+        cartItems.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
